@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ProfitPulse - Small Business Profit Analyzer</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Chart.js draws the charts (needs internet) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- Top navigation bar -->
+  <nav class="navbar">
+    <div class="logo">&#128200; ProfitPulse</div>
+    <div class="tabs">
+      <button class="tab active" data-page="dashboard">Dashboard</button>
+      <button class="tab" data-page="sale">Add Sale</button>
+      <button class="tab" data-page="expense">Add Expense</button>
+      <button class="tab" data-page="reports">Reports</button>
+    </div>
+  </nav>
+
+  <main>
+    <!-- Shows success / error messages -->
+    <div id="message" class="message hidden"></div>
+
+    <!-- PAGE 1: DASHBOARD -->
+    <section id="dashboard" class="page active">
+      <h2>Dashboard</h2>
+
+      <div class="cards">
+        <div class="card"><p>Total Sales</p><h3 id="totalSales">-</h3></div>
+        <div class="card"><p>Gross Profit</p><h3 id="grossProfit">-</h3></div>
+        <div class="card"><p>Total Expenses</p><h3 id="totalExpenses">-</h3></div>
+        <div class="card"><p>Net Profit</p><h3 id="netProfit">-</h3></div>
+      </div>
+
+      <div class="charts">
+        <div class="box">
+          <h3>Monthly Net Profit</h3>
+          <div class="chart-box"><canvas id="barChart"></canvas></div>
+        </div>
+        <div class="box">
+          <h3>Expenses by Category</h3>
+          <div class="chart-box"><canvas id="pieChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="box">
+        <h3>Recent Transactions</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Date</th><th>Type</th><th>Name</th><th>Amount</th><th>Action</th></tr>
+            </thead>
+            <tbody id="transactionBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: ADD SALE -->
+    <section id="sale" class="page">
+      <h2>Add Sale</h2>
+      <form id="saleForm" class="box form">
+        <label>Product Name
+          <input type="text" id="productName" placeholder="e.g. Rice (1kg)" required>
+        </label>
+        <label>Quantity
+          <input type="number" id="quantity" min="1" step="1" required>
+        </label>
+        <label>Cost Price (&#8377; per item)
+          <input type="number" id="costPrice" min="0" step="0.01" required>
+        </label>
+        <label>Selling Price (&#8377; per item)
+          <input type="number" id="sellingPrice" min="0" step="0.01" required>
+        </label>
+        <label>Date
+          <input type="date" id="saleDate" required>
+        </label>
+        <button type="submit" class="btn">Add Sale</button>
+      </form>
+    </section>
+
+    <!-- PAGE 3: ADD EXPENSE -->
+    <section id="expense" class="page">
+      <h2>Add Expense</h2>
+      <form id="expenseForm" class="box form">
+        <label>Category
+          <select id="category" required>
+            <option value="Rent">Rent</option>
+            <option value="Electricity">Electricity</option>
+            <option value="Salary">Salary</option>
+            <option value="Transport">Transport</option>
+            <option value="Packaging">Packaging</option>
+            <option value="Other">Other</option>
+          </select>
+        </label>
+        <label>Amount (&#8377;)
+          <input type="number" id="amount" min="0.01" step="0.01" required>
+        </label>
+        <label>Description
+          <input type="text" id="description" placeholder="e.g. Shop rent for December">
+        </label>
+        <label>Date
+          <input type="date" id="expenseDate" required>
+        </label>
+        <button type="submit" class="btn">Add Expense</button>
+      </form>
+    </section>
+
+    <!-- PAGE 4: REPORTS -->
+    <section id="reports" class="page">
+      <div class="title-row">
+        <h2>Reports</h2>
+        <button class="btn" onclick="window.print()">Print / Save as PDF</button>
+      </div>
+
+      <div class="cards">
+        <div class="card">
+          <p>Best-Selling Product</p>
+          <h3 id="bestProduct">-</h3>
+          <small id="bestQty"></small>
+        </div>
+        <div class="card">
+          <p>Top Expense Category</p>
+          <h3 id="topCategory">-</h3>
+          <small id="topTotal"></small>
+        </div>
+      </div>
+
+      <div class="box">
+        <h3>Monthly Summary</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Month</th><th>Sales</th><th>Gross Profit</th><th>Expenses</th><th>Net Profit</th></tr>
+            </thead>
+            <tbody id="monthlyBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
