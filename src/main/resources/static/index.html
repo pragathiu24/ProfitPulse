@@ -5,143 +5,208 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ProfitPulse - Small Business Profit Analyzer</title>
   <link rel="stylesheet" href="style.css">
-  <!-- Chart.js draws the charts (saved locally, works without internet) -->
+  <!-- Chart.js is saved locally, so the charts work without internet -->
   <script src="chart.min.js"></script>
 </head>
 <body>
 
-  <!-- Top navigation bar -->
-  <nav class="navbar">
-    <div class="logo">&#128200; ProfitPulse</div>
-    <div class="tabs">
-      <button class="tab active" data-page="dashboard">Dashboard</button>
-      <button class="tab" data-page="sale">Add Sale</button>
-      <button class="tab" data-page="expense">Add Expense</button>
-      <button class="tab" data-page="reports">Reports</button>
+  <!-- Top bar with logo and navigation tabs -->
+  <header class="topbar">
+    <div class="wrap">
+      <div class="brand">
+        <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#F4B41A"/>
+          <path d="M4 18h6l3-8 5 14 3-6h7" fill="none" stroke="#1F2A5C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        ProfitPulse
+      </div>
+      <nav class="tabs" aria-label="Main">
+        <button class="tab active" data-page="dashboard" aria-current="page">Dashboard</button>
+        <button class="tab" data-page="sale">Add sale</button>
+        <button class="tab" data-page="expense">Add expense</button>
+        <button class="tab" data-page="reports">Reports</button>
+      </nav>
     </div>
-  </nav>
+  </header>
+
+  <!-- Pop-up message (success or error) -->
+  <div id="message" class="toast" role="status" aria-live="polite"></div>
 
   <main>
-    <!-- Shows success / error messages -->
-    <div id="message" class="message hidden"></div>
 
     <!-- PAGE 1: DASHBOARD -->
     <section id="dashboard" class="page active">
-      <h2>Dashboard</h2>
 
-      <div class="cards">
-        <div class="card"><p>Total Sales</p><h3 id="totalSales">-</h3></div>
-        <div class="card"><p>Gross Profit</p><h3 id="grossProfit">-</h3></div>
-        <div class="card"><p>Total Expenses</p><h3 id="totalExpenses">-</h3></div>
-        <div class="card"><p>Net Profit</p><h3 id="netProfit">-</h3></div>
+      <div class="hero">
+        <div class="wrap">
+          <h1 id="heroHeadline">Loading your numbers...</h1>
+          <p id="heroCompare" class="compare"></p>
+
+          <div class="split">
+            <h2>Where each &#8377;100 of sales went</h2>
+            <div class="bar" id="splitBar" role="img" aria-label="Split of sales into stock cost, running costs and profit">
+              <div class="seg stock" id="segStock"></div>
+              <div class="seg costs" id="segCosts"></div>
+              <div class="seg kept" id="segKept"></div>
+            </div>
+            <div class="legend">
+              <div class="stock"><strong id="lgStock"></strong><span id="lgStockNote"></span></div>
+              <div class="costs"><strong id="lgCosts"></strong><span id="lgCostsNote"></span></div>
+              <div class="kept"><strong id="lgKept"></strong><span id="lgKeptNote"></span></div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div class="charts">
-        <div class="box">
-          <h3>Monthly Net Profit</h3>
-          <div class="chart-box"><canvas id="barChart"></canvas></div>
+      <div class="wrap">
+        <div class="strip">
+          <div class="stat"><span class="label">Total sales</span><strong id="totalSales" class="num">-</strong></div>
+          <div class="stat"><span class="label">Gross profit</span><strong id="grossProfit" class="num">-</strong></div>
+          <div class="stat"><span class="label">Total expenses</span><strong id="totalExpenses" class="num">-</strong></div>
+          <div class="stat"><span class="label">Net profit</span><strong id="netProfit" class="num">-</strong></div>
         </div>
-        <div class="box">
-          <h3>Expenses by Category</h3>
-          <div class="chart-box"><canvas id="pieChart"></canvas></div>
-        </div>
-      </div>
 
-      <div class="box">
-        <h3>Recent Transactions</h3>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>Date</th><th>Type</th><th>Name</th><th>Amount</th><th>Action</th></tr>
-            </thead>
-            <tbody id="transactionBody"></tbody>
-          </table>
+        <div class="charts">
+          <div class="panel">
+            <h2>Profit month by month</h2>
+            <div class="chart-box"><canvas id="profitChart"></canvas></div>
+          </div>
+          <div class="panel">
+            <h2>Where your expenses go</h2>
+            <div class="chart-box"><canvas id="expenseChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Latest entries</h2>
+          <div class="ledger-wrap">
+            <table class="ledger">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Entry</th>
+                  <th class="right">Amount</th>
+                  <th class="right">Effect on profit</th>
+                  <th><span class="visually-hidden">Delete</span></th>
+                </tr>
+              </thead>
+              <tbody id="transactionBody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- PAGE 2: ADD SALE -->
     <section id="sale" class="page">
-      <h2>Add Sale</h2>
-      <form id="saleForm" class="box form">
-        <label>Product Name
-          <input type="text" id="productName" placeholder="e.g. Rice (1kg)" required>
-        </label>
-        <label>Quantity
-          <input type="number" id="quantity" min="1" step="1" required>
-        </label>
-        <label>Cost Price (&#8377; per item)
-          <input type="number" id="costPrice" min="0" step="0.01" required>
-        </label>
-        <label>Selling Price (&#8377; per item)
-          <input type="number" id="sellingPrice" min="0" step="0.01" required>
-        </label>
-        <label>Date
-          <input type="date" id="saleDate" required>
-        </label>
-        <button type="submit" class="btn">Add Sale</button>
-      </form>
+      <div class="wrap">
+        <h1 class="page-title">Add a sale</h1>
+        <div class="form-grid">
+          <form id="saleForm" class="form-panel">
+            <div class="field">
+              <label for="productName">Product name</label>
+              <input type="text" id="productName" placeholder="e.g. Rice (1kg)" required>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label for="quantity">Quantity sold</label>
+                <input type="number" id="quantity" step="1" required>
+              </div>
+              <div class="field">
+                <label for="saleDate">Date</label>
+                <input type="date" id="saleDate" required>
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label for="costPrice">Your cost per item (&#8377;)</label>
+                <input type="number" id="costPrice" step="0.01" required>
+              </div>
+              <div class="field">
+                <label for="sellingPrice">Selling price per item (&#8377;)</label>
+                <input type="number" id="sellingPrice" step="0.01" required>
+              </div>
+            </div>
+            <button type="submit" class="btn">Save sale</button>
+          </form>
+
+          <aside id="saleSlip" class="slip"></aside>
+        </div>
+      </div>
     </section>
 
     <!-- PAGE 3: ADD EXPENSE -->
     <section id="expense" class="page">
-      <h2>Add Expense</h2>
-      <form id="expenseForm" class="box form">
-        <label>Category
-          <select id="category" required>
-            <option value="Rent">Rent</option>
-            <option value="Electricity">Electricity</option>
-            <option value="Salary">Salary</option>
-            <option value="Transport">Transport</option>
-            <option value="Packaging">Packaging</option>
-            <option value="Other">Other</option>
-          </select>
-        </label>
-        <label>Amount (&#8377;)
-          <input type="number" id="amount" min="0.01" step="0.01" required>
-        </label>
-        <label>Description
-          <input type="text" id="description" placeholder="e.g. Shop rent for December">
-        </label>
-        <label>Date
-          <input type="date" id="expenseDate" required>
-        </label>
-        <button type="submit" class="btn">Add Expense</button>
-      </form>
+      <div class="wrap">
+        <h1 class="page-title">Add an expense</h1>
+        <div class="form-grid">
+          <form id="expenseForm" class="form-panel">
+            <div class="row-2">
+              <div class="field">
+                <label for="category">Category</label>
+                <select id="category" required>
+                  <option value="Rent">Rent</option>
+                  <option value="Electricity">Electricity</option>
+                  <option value="Salary">Salary</option>
+                  <option value="Transport">Transport</option>
+                  <option value="Packaging">Packaging</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="expenseDate">Date</label>
+                <input type="date" id="expenseDate" required>
+              </div>
+            </div>
+            <div class="field">
+              <label for="amount">Amount (&#8377;)</label>
+              <input type="number" id="amount" step="0.01" required>
+            </div>
+            <div class="field">
+              <label for="description">Note (optional)</label>
+              <input type="text" id="description" placeholder="e.g. Shop rent for December">
+            </div>
+            <button type="submit" class="btn">Save expense</button>
+          </form>
+
+          <aside id="expenseSlip" class="slip"></aside>
+        </div>
+      </div>
     </section>
 
     <!-- PAGE 4: REPORTS -->
     <section id="reports" class="page">
-      <div class="title-row">
-        <h2>Reports</h2>
-        <button class="btn" onclick="window.print()">Print / Save as PDF</button>
-      </div>
-
-      <div class="cards">
-        <div class="card">
-          <p>Best-Selling Product</p>
-          <h3 id="bestProduct">-</h3>
-          <small id="bestQty"></small>
+      <div class="wrap">
+        <div class="title-row">
+          <h1 class="page-title">Monthly reports</h1>
+          <button class="btn secondary" onclick="window.print()">Print / Save as PDF</button>
         </div>
-        <div class="card">
-          <p>Top Expense Category</p>
-          <h3 id="topCategory">-</h3>
-          <small id="topTotal"></small>
-        </div>
-      </div>
 
-      <div class="box">
-        <h3>Monthly Summary</h3>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>Month</th><th>Sales</th><th>Gross Profit</th><th>Expenses</th><th>Net Profit</th></tr>
-            </thead>
-            <tbody id="monthlyBody"></tbody>
-          </table>
+        <div class="facts">
+          <p id="factBest"></p>
+          <p id="factExpense"></p>
+        </div>
+
+        <div class="panel">
+          <h2>Month by month</h2>
+          <div class="ledger-wrap">
+            <table class="ledger">
+              <thead>
+                <tr>
+                  <th>Month</th>
+                  <th class="right">Sales</th>
+                  <th class="right">Gross profit</th>
+                  <th class="right">Expenses</th>
+                  <th class="right">Net profit</th>
+                </tr>
+              </thead>
+              <tbody id="monthlyBody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
+
   </main>
 
   <script src="app.js"></script>
